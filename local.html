@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Transportation Services</title>
+  
+  <!-- Font Awesome Icons & Clean Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================= NATURAL GREEN & GLASS PALETTE ================= */
+    :root {
+      --bg-body: #0f172a;          
+      --bg-card: rgba(255, 255, 255, 0.94);          
+      --text-main: #143623;        
+      --text-muted: #3d5e4a;       
+      --primary: #1b4332;          
+      --primary-hover: #0d281e;   
+      --border-color: #c4e1d1;    
+      --shadow-md: 0 15px 30px rgba(0,0,0,0.25);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-image: url('https://images.unsplash.com/photo-1519003722824-194d4455a60c?q=80&w=1600&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ================= HEADER BAR ================= */
+    .header-bar {
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .brand-logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo i {
+      color: var(--primary);
+    }
+
+    .back-btn {
+      background: #e1f0e7;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: #cce5d6;
+      color: var(--primary);
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    .main-wrapper {
+      max-width: 880px;
+      margin: 40px auto 60px;
+      padding: 0 20px;
+      flex: 1;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .local-transport-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    /* Stacked Transport Options */
+    .transport-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .transport-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid #d1e7dd;
+      border-radius: 10px;
+      padding: 18px 24px;
+      transition: all 0.2s ease;
+    }
+
+    .transport-item:hover {
+      border-color: var(--primary);
+      background: #f0f7f2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.1);
+    }
+
+    .transport-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .transport-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e1f0e7;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .transport-details h4 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .transport-details p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .action-link {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+      text-decoration: none;
+    }
+
+    .action-link:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* ================= FOOTER ================= */
+    .footer {
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 20px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (max-width: 640px) {
+      .transport-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+      }
+      .action-link {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="header-bar">
+    <a href="trip.html" class="brand-logo">
+      <i class="fa-solid fa-bus-simple"></i>Local Transportation
+    </a>
+    <a href="trip.html" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> Back to Planner
+    </a>
+  </header>
+
+  <!-- Main Local Transportation Section -->
+  <main class="main-wrapper">
+    <section class="local-transport-card">
+      <div class="section-title">
+        <i class="fa-solid fa-bus-simple"></i> Local Transportation Options
+      </div>
+      <p class="section-sub" id="destSubtitle">Loading options for your destination...</p>
+
+      <div class="transport-stack">
+        
+        <!-- State RTC Dynamic Option -->
+        <div class="transport-item">
+          <div class="transport-info">
+            <div class="transport-icon"><i class="fa-solid fa-bus"></i></div>
+            <div class="transport-details">
+              <h4 id="rtcName">RTC Live Tracking Services</h4>
+              <p id="rtcDesc">Check state bus schedules and live tracking.</p>
+            </div>
+          </div>
+          <button class="action-link" onclick="openRTC()">
+            <i class="fa-solid fa-location-crosshairs"></i> Open RTC Portal
+          </button>
+        </div>
+
+        <!-- Rapido Bike & Auto -->
+        <div class="transport-item">
+          <div class="transport-info">
+            <div class="transport-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            <div class="transport-details">
+              <h4>Rapido Bike &amp; Auto</h4>
+              <p>Quick, budget-friendly local bike taxis and autos.</p>
+            </div>
+          </div>
+          <button class="action-link" onclick="openRapido()">
+            <i class="fa-solid fa-bolt"></i> Open Rapido
+          </button>
+        </div>
+
+        <!-- Uber Cabs -->
+        <div class="transport-item">
+          <div class="transport-info">
+            <div class="transport-icon"><i class="fa-solid fa-car-side"></i></div>
+            <div class="transport-details">
+              <h4>Uber Cabs &amp; Rentals</h4>
+              <p>Book local cabs, rentals, and daily city rides.</p>
+            </div>
+          </div>
+          <button class="action-link" onclick="openUber()">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Book Uber
+          </button>
+        </div>
+
+        <!-- Ola Cabs -->
+        <div class="transport-item">
+          <div class="transport-info">
+            <div class="transport-icon"><i class="fa-solid fa-taxi"></i></div>
+            <div class="transport-details">
+              <h4>Ola Cabs &amp; Auto</h4>
+              <p>Instant city cab and auto rickshaw booking.</p>
+            </div>
+          </div>
+          <button class="action-link" onclick="openOla()">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Book Ola
+          </button>
+        </div>
+
+        <!-- Metro & Transit Routes -->
+        <div class="transport-item">
+          <div class="transport-info">
+            <div class="transport-icon"><i class="fa-solid fa-train-subway"></i></div>
+            <div class="transport-details">
+              <h4>Metro &amp; Local Bus Routes</h4>
+              <p>View local transit maps, schedules, and route guides.</p>
+            </div>
+          </div>
+          <button class="action-link" onclick="openTransit()">
+            <i class="fa-solid fa-route"></i> View Transit
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Smart Travel Planner. All rights reserved.</p>
+  </footer>
+
+  <!-- Script for Auto-detecting Destination State & Services -->
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const startLoc = urlParams.get('start') || '';
+    const destLoc = urlParams.get('dest') || '';
+
+    const sub = document.getElementById('destSubtitle');
+    if (destLoc) {
+      sub.innerText = `Showing available local transport options in and around ${destLoc}.`;
+    } else {
+      sub.innerText = `Showing general local transport services.`;
+    }
+
+    const locText = `${startLoc} ${destLoc}`.toLowerCase();
+    const rtcName = document.getElementById('rtcName');
+    const rtcDesc = document.getElementById('rtcDesc');
+
+    // Dynamic RTC Detection
+    if (locText.match(/chennai|coimbatore|madurai|trichy|salem|vellore|ooty|tn|tamilnadu|kanyakumari/)) {
+      rtcName.innerText = "Tamil Nadu RTC (TNSTC / SETC)";
+      rtcDesc.innerText = "Official Tamil Nadu State Transport booking and tracking.";
+    } else if (locText.match(/bangalore|bengaluru|mysore|mysuru|mangalore|hubli|belgaum|karnataka|ka/)) {
+      rtcName.innerText = "Karnataka RTC (KSRTC)";
+      rtcDesc.innerText = "Official Karnataka State Road Transport portal.";
+    } else if (locText.match(/hyderabad|warangal|karimnagar|khammam|nizamabad|telangana|ts/)) {
+      rtcName.innerText = "Telangana RTC (TSRTC)";
+      rtcDesc.innerText = "Official TSRTC live tracking and bus schedules.";
+    } else if (locText.match(/vijayawada|visakhapatnam|vizag|tirupati|guntur|nellore|andhra|ap/)) {
+      rtcName.innerText = "Andhra Pradesh RTC (APSRTC)";
+      rtcDesc.innerText = "Official APSRTC bus tracking and portal.";
+    }
+
+    function openRTC() {
+      if (locText.match(/chennai|coimbatore|madurai|trichy|salem|vellore|ooty|tn|tamilnadu|kanyakumari/)) {
+        window.open("https://www.tnstc.in/", '_blank');
+      } else if (locText.match(/bangalore|bengaluru|mysore|mysuru|mangalore|hubli|belgaum|karnataka|ka/)) {
+        window.open("https://ksrtc.in/", '_blank');
+      } else if (locText.match(/hyderabad|warangal|karimnagar|khammam|nizamabad|telangana|ts/)) {
+        window.open("https://www.tsrtconline.in/", '_blank');
+      } else if (locText.match(/vijayawada|visakhapatnam|vizag|tirupati|guntur|nellore|andhra|ap/)) {
+        window.open("https://www.apsrtconline.in/", '_blank');
+      } else {
+        const query = destLoc ? `${destLoc} RTC live bus tracking` : 'RTC bus tracking portal';
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+      }
+    }
+
+    function openRapido() {
+      window.open('https://www.rapido.bike/', '_blank');
+    }
+
+    function openUber() {
+      const url = destLoc ? `https://m.uber.com/looking?drop=${encodeURIComponent(destLoc)}` : 'https://m.uber.com/';
+      window.open(url, '_blank');
+    }
+
+    function openOla() {
+      window.open('https://book.olacabs.com/', '_blank');
+    }
+
+    function openTransit() {
+      const url = destLoc 
+        ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destLoc)}&travelmode=transit` 
+        : 'https://www.google.com/maps/';
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>

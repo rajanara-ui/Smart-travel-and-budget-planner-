@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farm Central - Weather & 5-Day Forecast</title>
+
+  <!-- Font Awesome Icons for Header Buttons & Sidebar -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.8s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ================= HEADER BAR ================= */
+    .header-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title i {
+      color: #2563eb;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+      color: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    /* ================= SIDEBAR MENU & OVERLAY ================= */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.4);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 998;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 280px;
+      height: 100%;
+      background: #ffffff;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+      z-index: 999;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.active {
+      right: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .sidebar-header h3 {
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #64748b;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #0f172a;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #334155;
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-nav a i {
+      width: 20px;
+      color: #64748b;
+    }
+
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    .sidebar-nav a:hover i,
+    .sidebar-nav a.active i {
+      color: #2563eb;
+    }
+
+    /* ================= MAIN WRAPPER & WEATHER APP ================= */
+    .page-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Weather Dynamic Backgrounds */
+    body.weather-clear {
+      background-color: #e0f2fe;
+      background-image: 
+        radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.7) 0%, rgba(251, 191, 36, 0) 400px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'%3E%3Cpath fill='rgba(255,255,255,0.45)' d='M380,100 Q365,70 395,60 Q410,40 440,50 Q460,35 490,50 Q520,35 540,60 Q565,60 565,85 Q580,105 550,115 L380,115 Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right top, center top;
+      background-size: cover, contain;
+    }
+
+    body.weather-clouds {
+      background-color: #d1fae5;
+      background-image: 
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cpath fill='rgba(255,255,255,0.7)' d='M50,200 Q30,150 80,140 Q100,100 150,110 Q190,80 240,110 Q290,80 330,120 Q370,120 370,160 Q400,200 350,210 L50,210 Z'/%3E%3Cpath fill='rgba(203,213,225,0.5)' d='M300,150 Q280,110 320,100 Q340,70 380,80 Q410,50 450,80 Q490,60 520,90 Q550,90 550,120 Q570,150 530,160 L300,160 Z'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: center top;
+      background-size: contain;
+    }
+
+    body.weather-rain {
+      background-color: #1e293b;
+      background-image: 
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cpath fill='rgba(71,85,105,0.8)' d='M0,120 Q30,60 100,70 Q140,20 200,40 Q250,10 300,40 Q360,20 400,60 Q450,50 480,90 Q520,90 520,130 L0,130 Z'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: center top;
+      background-size: contain;
+    }
+
+    /* Rain Animations Container */
+    .rain-container {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body.weather-rain .rain-container {
+      display: block;
+    }
+
+    .drop {
+      position: absolute;
+      background: linear-gradient(transparent, rgba(255, 255, 255, 0.7));
+      width: 1px;
+      height: 25px;
+      opacity: 0.7;
+      animation: fall 0.6s linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-100px); }
+      100% { transform: translateY(100vh); }
+    }
+
+    /* Weather Card */
+    .weather-card {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(135deg, #164e63 0%, #15803d 100%);
+      color: white;
+      padding: 28px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .location-title {
+      font-size: 1.6rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .current-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 15px 0;
+    }
+
+    .temp-hero {
+      font-size: 3.6rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .current-icon {
+      width: 85px;
+      height: 85px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+
+    .description {
+      text-transform: capitalize;
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .metrics-bar {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      margin-bottom: 25px;
+    }
+
+    .metric-item span {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .forecast-section {
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 20px;
+    }
+
+    .forecast-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .forecast-card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 4px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .forecast-day {
+      font-weight: 600;
+    }
+
+    .forecast-icon {
+      width: 38px;
+      height: 38px;
+      margin: 2px auto;
+    }
+
+    .forecast-temp {
+      font-weight: 700;
+    }
+
+    .gps-btn {
+      background-color: #ffffff;
+      color: #15803d;
+      border: none;
+      padding: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 22px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .gps-btn:hover {
+      background-color: #f0fdf4;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .gps-btn:active {
+      transform: scale(0.98);
+    }
+    /* ================= FOOTER ================= */
+    .footer {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      background-color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 20px 20px;
+      text-align: center;
+      color: #475569;
+      font-size: 14px;
+      margin-top: auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-group.full-width, .button-group {
+        grid-column: span 1;
+      }
+      .button-group {
+        flex-direction: column;
+      }
+      .planner-card {
+        padding: 20px;
+      }
+      .hero-header h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body class="weather-clear">
+
+  <!-- Header Bar -->
+  <header class="header-bar">
+    <div class="brand-title">
+      <i class="fa-solid fa-cloud-sun"></i> Live Weather
+    </div>
+    <div class="header-actions">
+      <!-- Home Button -->
+      <a href="home.html" class="icon-btn" title="Go to Home" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+      <!-- 3-Button Hamburger Menu Toggle -->
+      <button class="icon-btn" onclick="toggleMenu()" aria-label="Toggle Navigation Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay & Menu Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleMenu()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <h3>My Projects</h3>
+      <button class="close-btn" onclick="toggleMenu()" aria-label="Close Menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="trip.html">
+        <i class="fa-solid fa-map-location-dot"></i> Trip Planner
+      </a>
+      <a href="budget.html">
+        <i class="fa-solid fa-wallet"></i> Budget
+      </a>
+      <a href="https://www.google.com/maps" target="_blank">
+        <i class="fa-solid fa-route"></i> Route
+      </a>
+      <a href="https://www.booking.com" target="_blank">
+        <i class="fa-solid fa-hotel"></i> Hotels
+      </a>
+      <a href="food.html">
+        <i class="fa-solid fa-utensils"></i> Food
+      </a>
+      <a href="index.html" class="active">
+        <i class="fa-solid fa-cloud-sun"></i> Weather
+      </a>
+      
+    </nav>
+  </aside>
+
+  <!-- Rain Animation Layer -->
+  <div class="rain-container" id="rain-layer"></div>
+
+  <!-- Page Content Wrapper -->
+  <div class="page-wrapper">
+    <div class="weather-card">
+      <div class="card-header">
+        <h2 class="location-title" id="location">Location</h2>
+        <span class="status-badge" id="status">Standby</span>
+      </div>
+
+      <div class="current-display">
+        <div class="temp-hero" id="temp">--C</div>
+        <img id="main-icon" class="current-icon" src="" alt="Condition" style="display:none;">
+      </div>
+      
+      <div class="description" id="desc">Click locate to load conditions</div>
+
+      <div class="metrics-bar">
+        <div class="metric-item">Humidity<span id="humidity">--%</span></div>
+        <div class="metric-item">Wind<span id="wind">-- m/s</span></div>
+        <div class="metric-item">Feels Like<span id="feels-like">--C</span></div>
+      </div>
+
+      <div class="forecast-section">
+        <div class="forecast-title">Next 5 Days</div>
+        <div class="forecast-grid" id="forecast-container"></div>
+      </div>
+
+      <button class="gps-btn" onclick="getGPSLocation()">Get Live Weather</button>
+    </div>
+  </div>
+ <!-- Clean Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Smart Travel & Budget Planner. All rights reserved.</p>
+  </footer>
+
+
+  <script>
+    const apiKey = "e1297f135a2a78a0083e1ec4ac7cf347"; 
+
+    // Sidebar Toggle Functionality
+    function toggleMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('active');
+      overlay.classList.toggle('active');
+    }
+
+    // Rain Particle Generator
+    function createRain() {
+      const rainContainer = document.getElementById('rain-layer');
+      rainContainer.innerHTML = '';
+      for (let i = 0; i < 40; i++) {
+        const drop = document.createElement('div');
+        drop.classList.add('drop');
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.animationDuration = (0.4 + Math.random() * 0.3) + 's';
+        drop.style.animationDelay = Math.random() * 0.5 + 's';
+        rainContainer.appendChild(drop);
+      }
+    }
+    createRain();
+
+    function setStatus(text) {
+      document.getElementById("status").innerText = text;
+    }
+
+    function getGPSLocation() {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser");
+        return;
+      }
+
+      setStatus("Locating...");
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setStatus("GPS Active");
+          fetchCurrentAndForecast(pos.coords.latitude, pos.coords.longitude);
+        },
+        (error) => {
+          setStatus("Default City");
+          alert("GPS permission denied. Loading fallback location.");
+          fetchCurrentAndForecast(51.5074, -0.1278); 
+        }
+      );
+    }
+
+    async function fetchCurrentAndForecast(lat, lon) {
+      const currentUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
+      const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
+
+      try {
+        setStatus("Fetching...");
+        const [currentRes, forecastRes] = await Promise.all([
+          fetch(currentUrl),
+          fetch(forecastUrl)
+        ]);
+
+        if (!currentRes.ok || !forecastRes.ok) throw new Error("API request failed");
+
+        const currentData = await currentRes.json();
+        const forecastData = await forecastRes.json();
+
+        updateCurrentUI(currentData);
+        updateForecastUI(forecastData);
+        
+        setStatus("Live");
+      } catch (err) {
+        console.error(err);
+        setStatus("Error");
+      }
+    }
+
+    function updateCurrentUI(data) {
+      document.getElementById("location").innerText = `${data.name}, ${data.sys.country}`;
+      document.getElementById("temp").innerText = `${Math.round(data.main.temp)}C`;
+      document.getElementById("desc").innerText = data.weather[0].description;
+      document.getElementById("humidity").innerText = `${data.main.humidity}%`;
+      document.getElementById("wind").innerText = `${data.wind.speed} m/s`;
+      document.getElementById("feels-like").innerText = `${Math.round(data.main.feels_like)}C`;
+
+      const mainIcon = document.getElementById("main-icon");
+      mainIcon.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+      mainIcon.style.display = "block";
+
+      const mainCondition = data.weather[0].main;
+      document.body.className = ''; 
+
+      if (mainCondition === 'Clear') {
+        document.body.classList.add('weather-clear');
+      } else if (mainCondition === 'Clouds') {
+        document.body.classList.add('weather-clouds');
+      } else if (['Rain', 'Drizzle', 'Thunderstorm'].includes(mainCondition)) {
+        document.body.classList.add('weather-rain');
+      } else {
+        document.body.classList.add('weather-clear');
+      }
+    }
+
+    function updateForecastUI(data) {
+      const container = document.getElementById("forecast-container");
+      container.innerHTML = ""; 
+
+      const dailySnapshots = data.list.filter(item => item.dt_txt.includes("12:00:00"));
+
+      dailySnapshots.forEach(item => {
+        const date = new Date(item.dt * 1000);
+        const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+
+        const cardHTML = `
+          <div class="forecast-card">
+            <div class="forecast-day">${dayName}</div>
+            <img class="forecast-icon" src="https://openweathermap.org/img/wn/${item.weather[0].icon}.png" alt="icon">
+            <div class="forecast-temp">${Math.round(item.main.temp)}C</div>
+          </div>
+        `;
+        
+        container.innerHTML += cardHTML;
+      });
+    }
+  </script>
+</body>
+</html>

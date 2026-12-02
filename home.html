@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Travel and Budget Planner</title>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <!-- Google Fonts for Material Look -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================= GLOBAL STYLES ================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* ================= HEADER & NAVIGATION ================= */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 24px;
+      z-index: 1001;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .brand-logo i {
+      color: #38bdf8;
+      font-size: 24px;
+    }
+
+    .menu-btn {
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      padding: 8px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 22px;
+      transition: background 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ================= GOOGLE STYLE SIDEBAR (RIGHT) ================= */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -300px; /* Positioned on the right */
+      width: 280px;
+      height: 100%;
+      background: #ffffff; /* Google Surface White */
+      color: #202124;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding-top: 20px;
+      z-index: 1002;
+      box-shadow: -2px 0 16px rgba(0, 0, 0, 0.2);
+      border-radius: 16px 0 0 16px; /* Material 3 curve on left edge */
+    }
+
+    .sidebar.active {
+      right: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px 16px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #202124;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: #5f6368;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #f1f3f4;
+      color: #202124;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      color: #3c4043;
+      text-decoration: none;
+      padding: 12px 24px;
+      margin: 4px 12px;
+      border-radius: 24px; /* Google Pill Shape */
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a i {
+      width: 24px;
+      font-size: 18px;
+      margin-right: 16px;
+      color: #5f6368;
+    }
+
+    .sidebar a:hover {
+      background: #f1f3f4;
+      color: #202124;
+    }
+
+    .sidebar a:hover i {
+      color: #202124;
+    }
+
+    .sidebar a.active-link {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .sidebar a.active-link i {
+      color: #1a73e8;
+    }
+
+    /* Backdrop overlay */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1001;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* ================= CAROUSEL HERO SECTION ================= */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .carousel-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .carousel-slide.active {
+      opacity: 1;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.4),
+        rgba(15, 23, 42, 0.85)
+      );
+      z-index: 2;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+
+    .hero-content h1 {
+      font-size: 44px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-content p {
+      font-size: 19px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      color: #e2e8f0;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    #startBtn {
+      background: #2563eb;
+      padding: 14px 36px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    #startBtn:hover {
+      background: #1d4ed8;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+    }
+
+    #startBtn a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: background 0.3s ease, width 0.3s ease;
+    }
+
+    .dot.active {
+      background: #ffffff;
+      width: 28px;
+      border-radius: 12px;
+    }
+
+    /* ================= PROFESSIONAL FOOTER SECTION ================= */
+    .footer {
+      background-color: #0b1120;
+      color: #94a3b8;
+      padding: 60px 20px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 30px;
+    }
+
+    .footer-col h3 {
+      color: #38bdf8;
+      font-size: 22px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-col h4 {
+      color: #ffffff;
+      font-size: 18px;
+      margin-bottom: 20px;
+      position: relative;
+      padding-bottom: 8px;
+    }
+
+    .footer-col h4::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 35px;
+      height: 3px;
+      background: #2563eb;
+      border-radius: 2px;
+    }
+
+    .footer-col p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #94a3b8;
+      margin-bottom: 15px;
+    }
+
+    .quick-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-link-btn {
+      width: 100%;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .quick-link-btn i {
+      color: #38bdf8;
+      transition: transform 0.3s ease;
+    }
+
+    .quick-link-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .quick-link-btn:hover i {
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .contact-info {
+      list-style: none;
+    }
+
+    .contact-info li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .contact-info i {
+      color: #38bdf8;
+      margin-top: 3px;
+      font-size: 16px;
+    }
+
+    .contact-info a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .contact-info a:hover {
+      text-decoration: underline;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .social-links a {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-links a:hover {
+      background: #2563eb;
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 40px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .footer-bottom p {
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="brand-logo">
+      <i class="fa-solid fa-compass"></i>
+      <span>Smart Travel & Budget Planner</span>
+    </div>
+
+    <button id="menuBtn" class="menu-btn" onclick="openMenu()" aria-label="Open Navigation Menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMenu()"></div>
+
+  <!-- Google Material Style Right Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Menu</span>
+      <button class="close-btn" onclick="closeMenu()" aria-label="Close Navigation Menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <a href="#home" class="active-link" onclick="closeMenu()">
+      <i class="fa-solid fa-house"></i> Home
+    </a>
+    <a href="trip.html">
+      <i class="fa-solid fa-map-location-dot"></i> Trip Planner
+    </a>
+    <a href="budget.html">
+      <i class="fa-solid fa-wallet"></i> Budget
+    </a>
+    <a href="https://www.google.com/maps" target="_blank">
+      <i class="fa-solid fa-route"></i> Route
+    </a>
+    <a href="https://www.booking.com" target="_blank">
+      <i class="fa-solid fa-hotel"></i> Hotels
+    </a>
+    <a href="food.html">
+      <i class="fa-solid fa-utensils"></i> Food
+    </a>
+    <a href="index.html">
+      <i class="fa-solid fa-cloud-sun"></i> Weather
+    </a>
+  </aside>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="carousel-background">
+      <div class="carousel-slide active" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJYtAiZrwMkYPSF3VIJYhJhYj7hHYPpr_Zub0tZnmllN2r3jxryri77OhQ&s=10');"></div>
+      <div class="carousel-slide" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_Jdb8I9_u6PMD5Zl4XmFtzSZUlXWlYTqhq839Y2_yfpPsgQXxrMAi3foW&s=10');"></div>
+      <div class="carousel-slide" style="background-image: url('https://images.ctfassets.net/ov8o7v78mnye/32uaQiXJtPwlCRo5RfvByD/4cc82a8649fe34fe0436f0ffaa30326e/Untitled-design-2020-03-10T163918.861.png');"></div>
+      <div class="carousel-slide" style="background-image: url('https://img.magnific.com/premium-photo/aerial-view-shanghai-city-skyline-skyscraper-shanghai-modern-city-night-china-huangpu-river_35024-928.jpg?semt=ais_test_b&w=740&q=80');"></div>
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <h1>Smart Travel & Budget Planner</h1>
+      <p>
+        Plan your journey with budget estimation,
+        route maps, weather updates,
+        hotel suggestions and nearby restaurants.
+      </p>
+
+      <button id="startBtn">
+        <a href="trip.html">Start Planning</a>
+      </button>
+    </div>
+
+    <div class="carousel-dots">
+      <span class="dot active" onclick="setSlide(0)"></span>
+      <span class="dot" onclick="setSlide(1)"></span>
+      <span class="dot" onclick="setSlide(2)"></span>
+      <span class="dot" onclick="setSlide(3)"></span>
+    </div>
+  </section>
+
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="footer-container">
+      
+      <!-- Brand & About -->
+      <div class="footer-col">
+        <h3><i class="fa-solid fa-compass"></i> Smart Travel</h3>
+        <p>Your ultimate all-in-one travel assistant. Plan trips, estimate budgets, find routes, check live weather, and explore top hotels & restaurants easily.</p>
+        
+    
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <div class="quick-btn-group">
+          <button class="quick-link-btn" onclick="navigateTo('trip.html')">
+            <span><i class="fa-solid fa-map-location-dot"></i> Trip Planner</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          
+          <button class="quick-link-btn" onclick="navigateTo('budget.html')">
+            <span><i class="fa-solid fa-wallet"></i> Budget Estimator</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button class="quick-link-btn" onclick="navigateTo('https://www.booking.com')">
+            <span><i class="fa-solid fa-hotel"></i> Hotel Search</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="footer-col">
+        <h4>Our Features</h4>
+        <div class="quick-btn-group">
+          <button class="quick-link-btn" onclick="navigateTo('https://www.google.com/maps')">
+            <span><i class="fa-solid fa-route"></i> Route Navigation</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button class="quick-link-btn" onclick="navigateTo('food.html')">
+            <span><i class="fa-solid fa-utensils"></i> Food & Dining</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button class="quick-link-btn" onclick="navigateTo('index.html')">
+            <span><i class="fa-solid fa-cloud-sun"></i> Live Weather</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button class="quick-link-btn" onclick="navigateTo('budget.html')">
+            <span><i class="fa-solid fa-calculator"></i> Expense Tracker</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contact Details -->
+      <div class="footer-col">
+        <h4>Contact Us</h4>
+        <ul class="contact-info">
+          <li>
+            <i class="fa-solid fa-envelope"></i>
+            <div>
+              <strong>Email Support:</strong><br>
+              <a href="mailto:projectb1boys@gmail.com">projectb1boys@gmail.com</a>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-code"></i>
+            <div>
+              <strong>Developed By:</strong><br>
+              <span>B1 Boys Team</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+              <strong>Support Status:</strong><br>
+              <span>24/7 Active Assistance</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Copyright -->
+    <div class="footer-bottom">
+      <p>&copy; 2026 Smart Travel and Budget Planner. All rights reserved.</p>
+      <p>Designed with <i class="fa-solid fa-heart" style="color: #ef4444;"></i> for Travelers</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    function navigateTo(url) {
+      if (url.startsWith('#')) {
+        document.querySelector(url).scrollIntoView({ behavior: 'smooth' });
+      } else if (url.startsWith('http')) {
+        window.open(url, '_blank');
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    function openMenu() {
+      document.getElementById("sidebar").classList.add("active");
+      document.getElementById("sidebarOverlay").classList.add("active");
+    }
+
+    function closeMenu() {
+      document.getElementById("sidebar").classList.remove("active");
+      document.getElementById("sidebarOverlay").classList.remove("active");
+    }
+
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.dot');
+    let currentSlide = 0;
+    const slideInterval = 4000;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active');
+        dots[i].classList.remove('active');
+      });
+      slides[index].classList.add('active');
+      dots[index].classList.add('active');
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % slides.length;
+      showSlide(currentSlide);
+    }
+
+    function setSlide(index) {
+      currentSlide = index;
+      showSlide(currentSlide);
+    }
+
+    setInterval(nextSlide, slideInterval);
+  </script>
+
+</body>
+</html>

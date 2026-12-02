@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>Smart Travel & Budget Planner</title>
+  
+  <!-- Font Awesome Icons & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================= GLASS & MONEY THEME DESIGN SYSTEM ================= */
+    :root {
+      --bg-body: #808080;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-hover: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --border-color: rgba(226, 232, 240, 0.8);
+      --border-focus: #0284c7;
+      --input-bg: #f8fafc;
+      --shadow-md: 0 20px 35px -5px rgba(0, 0, 0, 0.25);
+      --radius: 14px;
+      --transition: all 0.2s ease;
+
+      /* GOOGLE MATERIAL DESIGN 3 SIDEBAR TOKENS */
+      --g-sidebar-bg: #ffffff;
+      --g-text: #1f1f1f;
+      --g-text-secondary: #444746;
+      --g-icon: #444746;
+      --g-hover-bg: #f2f2f2;
+      --g-active-bg: #c2e7ff;
+      --g-active-text: #001d35;
+      --g-active-icon: #001d35;
+      --g-overlay-bg: rgba(32, 33, 36, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #808080;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ================= HEADER ================= */
+    .top-bar {
+      width: 100%;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1040px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: -0.3px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .brand-title i {
+      color: #38bdf8;
+      font-size: 24px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .action-btn:hover {
+      background: #ffffff;
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* ================= SIDEBAR & OVERLAY ================= */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--g-overlay-bg);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 999;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 280px;
+      height: 100%;
+      background: var(--g-sidebar-bg);
+      transition: right 0.3s cubic-bezier(0, 0, 0.2, 1);
+      z-index: 1000;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      font-family: 'Roboto', 'Inter', sans-serif;
+    }
+
+    .sidebar.active {
+      right: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      height: 64px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-header h2 {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--g-text);
+      letter-spacing: 0.1px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--g-text-secondary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: var(--g-hover-bg);
+      color: var(--g-text);
+    }
+
+    .sidebar-nav {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--g-text-secondary);
+      text-decoration: none;
+      padding: 0 16px;
+      height: 48px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.1px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-nav a i {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+      color: var(--g-icon);
+      transition: color 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      background: var(--g-hover-bg);
+      color: var(--g-text);
+    }
+
+    .sidebar-nav a:hover i {
+      color: var(--g-text);
+    }
+
+    .sidebar-nav a.active {
+      background: var(--g-active-bg);
+      color: var(--g-active-text);
+      font-weight: 600;
+    }
+
+    .sidebar-nav a.active i {
+      color: var(--g-active-icon);
+    }
+
+    /* ================= MAIN CONTAINER & CARDS ================= */
+    .container {
+      max-width: 980px;
+      margin: 10px auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 22px;
+      letter-spacing: -0.2px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .card label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .card input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .card input::placeholder {
+      color: #94a3b8;
+    }
+
+    .card input:focus {
+      background: #ffffff;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .btn-submit {
+      margin-top: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Output Card Styling */
+    .result-placeholder {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .summary-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .summary-item span {
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .summary-item.highlight {
+      background: var(--primary-soft);
+      border-color: #bae6fd;
+    }
+
+    .summary-item.highlight strong {
+      color: var(--primary-hover);
+      font-size: 15px;
+    }
+
+    /* Clickable Stay Card Styling */
+    .summary-item.clickable-stay {
+      cursor: pointer;
+      border: 1.5px solid #818cf8;
+      background: #f5f3ff;
+    }
+
+    .summary-item.clickable-stay:hover {
+      background: #ede9fe;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.18);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      margin-top: auto;
+      padding: 20px 24px;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .site-footer p {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar with Action Buttons -->
+  <header class="top-bar">
+    <div class="brand-title">
+      <i class="fa-solid fa-dollar-sign"></i> Smart Budget Planner
+    </div>
+    <div class="header-actions">
+      <a href="home.html" class="action-btn" title="Go to Home" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+      <button class="action-btn" onclick="resetForm()" title="Reset Form" aria-label="Reset Form">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <button id="menuBtn" class="action-btn" onclick="openMenu()" title="Open Navigation Menu" aria-label="Open Navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMenu()"></div>
+  <aside id="sidebar" class="sidebar">
+
+    <div class="sidebar-header">
+      <button class="close-btn" onclick="closeMenu()" aria-label="Close Navigation">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <h2>Google Travel Services</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="home.html">
+        <i class="fa-solid fa-house"></i> Home
+      </a>
+      <a href="trip.html">
+        <i class="fa-solid fa-map-location-dot"></i> Trip Planner
+      </a>
+      <a href="budget.html" class="active">
+        <i class="fa-solid fa-wallet"></i> Budget
+      </a>
+      <a href="https://www.google.com/maps" target="_blank">
+        <i class="fa-solid fa-route"></i> Route Maps
+      </a>
+      <a href="https://www.booking.com/" target="_blank">
+        <i class="fa-solid fa-hotel"></i> Hotels
+      </a>
+      <a href="food.html">
+        <i class="fa-solid fa-utensils"></i> Food
+      </a>
+      <a href="index.html">
+        <i class="fa-solid fa-cloud-sun"></i> Weather
+      </a>
+    </nav>
+
+  </aside>
+
+  <!-- Main Content Container -->
+  <main class="container">
+
+    <!-- Form Input Section -->
+    <section class="card">
+      <h2>Budget Details</h2>
+      
+      <div class="form-group">
+        <label for="destination">Destination</label>
+        <input type="text" id="destination" placeholder="Enter Destination">
+      </div>
+
+      <div class="form-group">
+        <label for="days">Duration (Days)</label>
+        <input type="number" id="days" placeholder="Number of days" min="1">
+      </div>
+
+      <div class="form-group">
+        <label for="budget">Total Budget (₹)</label>
+        <input type="number" id="budget" placeholder="Total Budget" min="1">
+      </div>
+
+      <button class="btn-submit" onclick="planTrip()">Calculate Budget</button>
+    </section>
+
+    <!-- Plan Output Section -->
+    <section class="card result">
+      <h2>Plan Breakdown</h2>
+      <div id="output" class="result-placeholder">
+        Enter your trip details to see full daily expenses.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Single Line Footer -->
+  <footer class="site-footer">
+    <p>&copy; 2026 Smart Travel &amp; Budget Planner. All rights reserved.</p>
+  </footer>
+
+  <!-- Core JavaScript Logics -->
+  <script>
+    function openMenu() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+    }
+
+    function closeMenu() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+    }
+
+    function resetForm() {
+      document.getElementById('destination').value = '';
+      document.getElementById('days').value = '';
+      document.getElementById('budget').value = '';
+      document.getElementById('output').className = 'result-placeholder';
+      document.getElementById('output').innerHTML = 'Enter your trip details to see full daily expenses.';
+    }
+
+    function openBookingWithPrice(destination, maxDailyPrice) {
+      const encodedDest = encodeURIComponent(destination);
+      const maxPrice = Math.round(maxDailyPrice);
+      const bookingUrl = `https://www.booking.com/searchresults.html?ss=${encodedDest}&nflt=price%3DINR-min-${maxPrice}-1`;
+      window.open(bookingUrl, '_blank');
+    }
+
+    function planTrip() {
+      const dest = document.getElementById('destination').value.trim();
+      const days = parseInt(document.getElementById('days').value);
+      const budget = parseFloat(document.getElementById('budget').value);
+      const output = document.getElementById('output');
+
+      if (!dest || isNaN(days) || isNaN(budget) || days <= 0 || budget <= 0) {
+        output.innerHTML = '<span style="color: #ef4444; font-size: 14px;">Please fill in all fields with valid values.</span>';
+        return;
+      }
+
+      // Budget Allocation Ratios
+      const totalStay = budget * 0.40;
+      const totalFood = budget * 0.25;
+      const totalTravel = budget * 0.20;
+      const totalOther = budget * 0.15;
+
+      // Daily Allowance Calculations
+      const dailyTotal = budget / days;
+      const dailyStay = totalStay / days;
+      const dailyFood = totalFood / days;
+      const dailyTravel = totalTravel / days;
+      const dailyOther = totalOther / days;
+
+      output.innerHTML = `
+        <div class="summary-box">
+          <div class="summary-item">
+            <span><i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> Destination</span>
+            <strong>${dest} (${days} Days)</strong>
+          </div>
+          
+          <div class="summary-item highlight">
+            <span><i class="fa-solid fa-coins"></i> Total Daily Budget</span>
+            <strong>₹${Math.round(dailyTotal).toLocaleString('en-IN')} / day</strong>
+          </div>
+
+          <div class="section-title">Daily Expense Breakdown</div>
+
+          <!-- Clickable Stay Card filtered automatically -->
+          <div class="summary-item clickable-stay" onclick="openBookingWithPrice('${dest}', ${dailyStay})" title="Click to open hotels in ${dest} up to ₹${Math.round(dailyStay)}/night">
+            <span>
+              <i class="fa-solid fa-hotel" style="color: #6366f1;"></i> Stay / Hotel 
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px; opacity: 0.7;"></i>
+            </span>
+            <strong>₹${Math.round(dailyStay).toLocaleString('en-IN')} / day</strong>
+          </div>
+
+          <div class="summary-item">
+            <span><i class="fa-solid fa-utensils" style="color: #f59e0b;"></i> Food & Drinks </span>
+            <strong>₹${Math.round(dailyFood).toLocaleString('en-IN')} / day</strong>
+          </div>
+
+          <div class="summary-item">
+            <span><i class="fa-solid fa-route" style="color: #10b981;"></i> Local Travel </span>
+            <strong>₹${Math.round(dailyTravel).toLocaleString('en-IN')} / day</strong>
+          </div>
+
+          <div class="summary-item">
+            <span><i class="fa-solid fa-bag-shopping" style="color: #ec4899;"></i> Other Expenses </span>
+            <strong>₹${Math.round(dailyOther).toLocaleString('en-IN')} / day</strong>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
